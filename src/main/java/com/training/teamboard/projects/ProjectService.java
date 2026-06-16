@@ -1,14 +1,20 @@
 package com.training.teamboard.projects;
 
 import com.google.gson.Gson;
+import com.training.teamboard.entities.Member;
 import com.training.teamboard.entities.Project;
+import com.training.teamboard.entities.Task;
 import com.training.teamboard.projects.exceptions.BusinessException;
 import com.training.teamboard.projects.reponse.GenericResponse;
 import com.training.teamboard.projects.reponse.ProjectSummaryResponse;
+import com.training.teamboard.projects.reponse.TaskAndAssigneesResponse;
+import com.training.teamboard.projects.reponse.TaskAndAssigneesResponse.AssigneeDetails;
+import com.training.teamboard.projects.reponse.TaskAndAssigneesResponse.InnerTasks;
 import com.training.teamboard.projects.requests.CreateObjectRequest;
 import com.training.teamboard.projects.requests.UpdateNameOrDescriptionRequest;
 
 import com.training.teamboard.repos.ProjectRepository;
+import com.training.teamboard.repos.TaskRepository;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +34,7 @@ import java.util.List;
 public class ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final TaskRepository taskRepository;
 
     public List<ProjectSummaryResponse> getProjects() {
         // 1. Get ALL projects from DB
@@ -59,8 +66,10 @@ public class ProjectService {
             System.out.println(error);
 
             GenericResponse genericResponse = GenericResponse.builder()
-                    .errorDescription(error)
-                    .errorCode("1")
+                    .error(error)
+                    .status(HttpStatus.UNPROCESSABLE_ENTITY.toString())
+                    .message("Error creating project")
+                    .timestamp(LocalDateTime.now().toString())
                     .build();
 
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(genericResponse);
@@ -83,7 +92,37 @@ public class ProjectService {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        return ResponseEntity.ok().body(project);
+        List<Task> tasks = taskRepository.findTasksByProjectId(id);
+        List<AssigneeDetails> assigneeDetails = new ArrayList<>();
+
+        List<InnerTasks> innerTasksList = new ArrayList<>();
+        for (Task task : tasks) {
+            for (Member member : task.getAssignees()) {
+                AssigneeDetails assigneeDetail = AssigneeDetails.builder()
+                        .memberId(member.getMemberId())
+                        .name(member.getName())
+                        .role(member.getRole().toString())
+                        .email(member.getEmail())
+                        .build();
+                assigneeDetails.add(assigneeDetail);
+            }
+
+            InnerTasks innerTasks = InnerTasks.builder()
+                    .projectId(project.getProjectId())
+                    .taskId(task.getTaskId())
+                    .description(task.getDescription())
+                    .title(task.getTitle())
+                    .description(task.getDescription())
+                    .priority(task.getPriority().toString())
+                    .status(task.getStatus().toString())
+                    .createdAt(task.getCreatedAt())
+                    .completeAt(task.getCompleted_at())
+                    .assignees(assigneeDetails)
+                    .build();
+            innerTasksList.add(innerTasks);
+        }
+
+        return ResponseEntity.ok().body(innerTasksList);
     }
 
     public ResponseEntity<?> updateProjectNameOrDescription(Integer id, @Valid UpdateNameOrDescriptionRequest request) {
@@ -109,10 +148,12 @@ public class ProjectService {
         if (project == null) {
             throw new BusinessException("Project with id " + id + " not found");
         }
-        if (project.getTasks() != null && !project.getTasks().isEmpty()) {
-            throw new BusinessException("Cannot delete project because it still has tasks assigned to it");
 
-        }
+        // if (project.getTasks() != null && !project.getTasks().isEmpty()) {
+        // throw new BusinessException("Cannot delete project because it still has tasks
+        // assigned to it");
+        // }
+
         projectRepository.deleteProject(id);
         return ResponseEntity.ok().build();
 

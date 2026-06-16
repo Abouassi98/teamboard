@@ -40,7 +40,7 @@ public class TasksService {
 
     public ResponseEntity<?> getTasksByProjectId(int projectId) {
 
-        List<Task> tasks = taskRepository.findTODOTasksByProjectId(projectId);
+        List<Task> tasks = taskRepository.findTasksByProjectId(projectId);
 
         List<TaskResponse> taskResponses = new ArrayList<>();
         for (Task task : tasks) {

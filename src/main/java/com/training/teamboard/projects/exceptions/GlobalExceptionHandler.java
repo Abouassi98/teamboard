@@ -1,5 +1,7 @@
 package com.training.teamboard.projects.exceptions;
 
+import java.time.LocalDateTime;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,8 +22,10 @@ public class GlobalExceptionHandler {
         FieldError fieldError = exception.getBindingResult().getFieldError();
         String message = (fieldError != null) ? fieldError.getDefaultMessage() : "Unknown error";
         GenericResponse response = GenericResponse.builder()
-                .errorCode("400")
-                .errorDescription(message)
+                .error(message)
+                .status(HttpStatus.BAD_REQUEST.toString())
+                .message("Error creating project")
+                .timestamp(LocalDateTime.now().toString())
                 .build();
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
@@ -31,8 +35,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleBusinessException(BusinessException exception) {
         String message = exception.getMessage();
         GenericResponse response = GenericResponse.builder()
-                .errorCode("409")
-                .errorDescription(message)
+                .status(HttpStatus.CONFLICT.toString())
+                .message("error occurred")
+                .error(message)
+                .timestamp(LocalDateTime.now().toString())
                 .build();
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }

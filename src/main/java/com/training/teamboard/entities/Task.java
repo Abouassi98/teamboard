@@ -23,8 +23,9 @@ public class Task {
     @Column(name = "description")
     private String description;
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     @Column(name = "priority")
-    private Priority priority;
+    private Priority priority = Priority.MEDIUM;
     @Builder.Default
     @Column(name = "status")
     private String status = "TODO";

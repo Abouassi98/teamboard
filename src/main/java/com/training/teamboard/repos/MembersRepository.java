@@ -8,11 +8,12 @@ import com.training.teamboard.entities.Member;
 import com.training.teamboard.members.response.MemberSummaryResponse;
 
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface MembersRepository extends JpaRepository<Member, Integer> {
 
     @Query(value = "SELECT * FROM teamboard.members WHERE email = :email", nativeQuery = true)
-    Member findByEmail(String email);
+    Member findByEmail(@Param("email") String email);
 
     @Query(value = """
             SELECT m.member_id, m.name, m.email, m.role,

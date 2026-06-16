@@ -1,5 +1,6 @@
 package com.training.teamboard.members;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -27,10 +28,12 @@ public class MemberService {
         if (exitingEmail != null) {
             String error = "Email already exists: " + exitingEmail.getEmail();
             GenericResponse genericResponse = GenericResponse.builder()
-                    .errorDescription(error)
-                    .errorCode("1")
+                    .error(error)
+                    .status(HttpStatus.CONFLICT.toString())
+                    .message("Error creating member")
+                    .timestamp(LocalDateTime.now().toString())
                     .build();
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(genericResponse);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(genericResponse);
         }
 
         Member newMember = Member.builder()

@@ -26,7 +26,7 @@ public class ProjectController {
     }
 
     @GetMapping("/projects/{id}")
-    public ResponseEntity<?> getProjectById(@PathVariable Integer id) {
+    public ResponseEntity<?> getProjectById(@PathVariable("id") Integer id) {
         return projectService.getProjectById(id);
     }
 

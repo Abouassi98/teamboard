@@ -8,6 +8,8 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class GenericResponse {
-    private String errorDescription;
-    private String errorCode;
+    private String status;
+    private String error;
+    private String message;
+    private String timestamp;
 }
