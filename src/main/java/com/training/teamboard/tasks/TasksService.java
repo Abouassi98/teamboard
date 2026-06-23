@@ -12,6 +12,7 @@ import com.training.teamboard.entities.Task;
 import com.training.teamboard.repos.ProjectRepository;
 import com.training.teamboard.repos.TaskRepository;
 import com.training.teamboard.tasks.requests.CreateTaskRequest;
+import com.training.teamboard.tasks.requests.UpdateTaskStatus;
 import com.training.teamboard.tasks.responses.TaskResponse;
 
 import lombok.RequiredArgsConstructor;
@@ -55,5 +56,23 @@ public class TasksService {
         }
         return ResponseEntity.ok(taskResponses);
     }
-}
 
+    public ResponseEntity<?> updateTask(int taskId, UpdateTaskStatus taskReq) {
+        Optional<Task> task = taskRepository.findById(taskId);
+        if (!task.isPresent()) {
+            return ResponseEntity.badRequest().body("Task not found");
+        }
+       
+        taskRepository.save(task.get());
+        return ResponseEntity.ok("Task updated");
+    }
+
+    public ResponseEntity<?> deleteTask(int taskId) {
+        Optional<Task> task = taskRepository.findById(taskId);
+        if (!task.isPresent()) {
+            return ResponseEntity.badRequest().body("Task not found");
+        }
+        taskRepository.delete(task.get());
+        return ResponseEntity.ok("Task deleted");
+    }
+}
